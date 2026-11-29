@@ -296,14 +296,10 @@ private fun EntryList(
                 val progress = history[entry.uri]
                 DirectoryItem(
                     title = entry.name,
-                    subtitle = when {
-                        progress == null -> null
-                        progress.read -> stringResource(MR.strings.directory_comic_read)
-                        progress.lastPageRead > 0 -> stringResource(
-                            MR.strings.chapter_progress,
-                            progress.lastPageRead + 1,
-                        )
-                        else -> null
+                    subtitle = if (progress != null && !progress.read && progress.lastPageRead > 0) {
+                        stringResource(MR.strings.chapter_progress, progress.lastPageRead + 1)
+                    } else {
+                        null
                     },
                     onClick = { onClickComic(entry) },
                     dimmed = progress?.read == true,

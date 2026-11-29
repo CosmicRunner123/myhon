@@ -600,7 +600,6 @@
     <string name="directory_volume_space">%1$s free of %2$s</string>
     <string name="directory_recent">Recent</string>
     <string name="directory_recent_none">Nothing read yet</string>
-    <string name="directory_comic_read">Read</string>
     <string name="directory_resume">Resume reading %1$s</string>
     <string name="directory_history_page_time">Page %1$d - %2$s</string>
     <string name="directory_history_read_time">Read - %1$s</string>

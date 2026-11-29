@@ -121,8 +121,8 @@ Choose it during setup, or turn on **Settings → Data and storage → Directory
   cache holds up to 64 MB of them, drops the least recently used ones when it is full, and Android may clear it when
   storage runs low.
 * Directory view only reads your folders. It writes no `cover.jpg`, `ComicInfo.xml`, `.noxml` or `.nomedia`.
-* Files you started show the page you stopped on, and finished ones are marked **Read**. A bar under their name, here
-  and in **History**, shows how far you read them.
+* Files you started show the page you stopped on. A bar under their name, here and in **History**, shows how far you
+  read them.
 * There are no series pages. In the reader, the next and previous chapters are the next and previous files of the same
   folder, so you can read on through a folder; files in subfolders are not included. Background music works as in the
   library. The title doesn't open a series page, and files can't be bookmarked or set as a cover. The reading mode and
