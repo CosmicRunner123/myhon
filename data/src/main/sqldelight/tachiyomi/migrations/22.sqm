@@ -1,0 +1,4 @@
+import kotlin.Int;
+
+-- The number of pages of each file read in directory view, for its progress bar; 0 while it isn't known
+ALTER TABLE directory_history ADD COLUMN total_pages INTEGER AS Int NOT NULL DEFAULT 0;

@@ -57,7 +57,16 @@ class DirectoryHistoryRepositoryImpl(
                 lastPageRead = history.lastPageRead,
                 read = history.read,
                 lastRead = history.lastRead,
+                totalPages = history.totalPages,
             )
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, throwable = e)
+        }
+    }
+
+    override suspend fun setTotalPages(uri: String, totalPages: Int) {
+        try {
+            database.directory_historyQueries.setTotalPages(uri = uri, totalPages = totalPages)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
         }

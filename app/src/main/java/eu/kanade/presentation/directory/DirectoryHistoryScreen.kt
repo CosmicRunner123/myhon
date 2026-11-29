@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -37,6 +36,7 @@ import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.data.coil.ComicThumbnail
 import eu.kanade.tachiyomi.ui.directory.DirectoryHistoryViewModel
 import eu.kanade.tachiyomi.ui.directory.fileName
+import eu.kanade.tachiyomi.ui.directory.readProgress
 import eu.kanade.tachiyomi.util.lang.toTimestampString
 import kotlinx.datetime.LocalDate
 import mihon.app.di.appGraph
@@ -167,15 +167,22 @@ private fun DirectoryHistoryItem(
     onClickDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val readProgress = history.readProgress()
+    val height = if (readProgress != null) {
+        DirectoryHistoryItemHeight + DirectoryReadProgressBarSpace
+    } else {
+        DirectoryHistoryItemHeight
+    }
     Row(
         modifier = modifier
             .clickable(onClick = onClick)
-            .height(DirectoryHistoryItemHeight)
+            .height(height)
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Keeps its size in rows that the bar makes taller
         MangaCover.Book(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier.height(DirectoryHistoryItemHeight - MaterialTheme.padding.small * 2),
             data = ComicThumbnail(history.uri, history.lastModified, history.size),
         )
         Column(
@@ -204,6 +211,7 @@ private fun DirectoryHistoryItem(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (readProgress != null) DirectoryReadProgressBar(readProgress)
         }
 
         IconButton(onClick = onClickDelete) {

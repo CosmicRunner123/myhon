@@ -15,6 +15,8 @@ interface DirectoryHistoryRepository {
 
     suspend fun upsert(history: DirectoryHistory)
 
+    suspend fun setTotalPages(uri: String, totalPages: Int)
+
     suspend fun delete(uri: String)
 
     suspend fun deleteAll(): Boolean

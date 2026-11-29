@@ -45,6 +45,7 @@ class DirectoryViewModel(
     @Assisted private val savedState: SavedStateHandle,
     private val context: Context,
     private val getDirectoryHistory: GetDirectoryHistory,
+    private val directoryPageCounter: DirectoryPageCounter,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -87,6 +88,7 @@ class DirectoryViewModel(
                 .flowOn(Dispatchers.IO)
                 .collect { history ->
                     _state.update { state -> state.copy(history = history.associateBy { it.uri }) }
+                    directoryPageCounter.countMissing(viewModelScope, history)
                 }
         }
         viewModelScope.launch {

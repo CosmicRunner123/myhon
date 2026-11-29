@@ -110,28 +110,48 @@ class DirectoryReaderSession(
         fileUri = chapter.url
     }
 
-    override suspend fun saveProgress(chapter: Chapter) {
+    override suspend fun saveProgress(readerChapter: ReaderChapter) {
+        val chapter = readerChapter.chapter
+        val totalPages = readerChapter.totalPages
         writes.withLock {
             // The reader saves no progress in incognito mode, so a file not in the history is being read just now
             val lastRead = getDirectoryHistory.await(chapter.url)?.lastRead ?: Clock.System.now()
-            upsertDirectoryHistory.await(history(chapter, chapter.read, chapter.lastPageRead, lastRead))
+            upsertDirectoryHistory.await(history(chapter, chapter.read, chapter.lastPageRead, lastRead, totalPages))
         }
     }
 
     // Files have no tracks, and the numbers in their names are not chapter numbers to find duplicates by
     override suspend fun onChapterCompleted(readerChapter: ReaderChapter) = Unit
 
-    override suspend fun saveHistory(chapter: Chapter, readAt: Instant, readDuration: Long) {
+    override suspend fun saveHistory(readerChapter: ReaderChapter, readAt: Instant, readDuration: Long) {
+        val chapter = readerChapter.chapter
+        val totalPages = readerChapter.totalPages
         writes.withLock {
             // Progress saved already may be newer than that of [chapter], which was taken before the lock
             val saved = getDirectoryHistory.await(chapter.url)
             upsertDirectoryHistory.await(
-                history(chapter, saved?.read ?: chapter.read, saved?.lastPageRead ?: chapter.lastPageRead, readAt),
+                history(
+                    chapter = chapter,
+                    read = saved?.read ?: chapter.read,
+                    lastPageRead = saved?.lastPageRead ?: chapter.lastPageRead,
+                    lastRead = readAt,
+                    totalPages = totalPages,
+                ),
             )
         }
     }
 
-    private fun history(chapter: Chapter, read: Boolean, lastPageRead: Int, lastRead: Instant): DirectoryHistory {
+    /** The number of pages of [ReaderChapter.chapter] while they are loaded, otherwise 0, which keeps the one saved. */
+    private val ReaderChapter.totalPages: Int
+        get() = pages?.size ?: 0
+
+    private fun history(
+        chapter: Chapter,
+        read: Boolean,
+        lastPageRead: Int,
+        lastRead: Instant,
+        totalPages: Int,
+    ): DirectoryHistory {
         val file = files.getValue(chapter.url)
         return DirectoryHistory(
             uri = file.uri,
@@ -143,6 +163,7 @@ class DirectoryReaderSession(
             lastPageRead = lastPageRead,
             read = read,
             lastRead = lastRead,
+            totalPages = totalPages,
         )
     }
 

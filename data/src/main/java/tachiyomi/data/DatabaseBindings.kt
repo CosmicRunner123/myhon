@@ -91,6 +91,7 @@ object DatabaseBindings {
             directory_historyAdapter = Directory_history.Adapter(
                 last_page_readAdapter = IntColumnAdapter,
                 last_readAdapter = InstantColumnAdapter,
+                total_pagesAdapter = IntColumnAdapter,
             ),
         )
     }

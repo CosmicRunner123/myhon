@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +48,7 @@ import eu.kanade.tachiyomi.data.coil.ComicThumbnail
 import eu.kanade.tachiyomi.ui.directory.DirectoryViewModel
 import eu.kanade.tachiyomi.ui.directory.DirectoryVolume
 import eu.kanade.tachiyomi.ui.directory.fileName
+import eu.kanade.tachiyomi.ui.directory.readProgress
 import eu.kanade.tachiyomi.ui.directory.recentFolderLocation
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
@@ -242,6 +242,7 @@ private fun VolumeList(
                     },
                     onClick = onClickRecent,
                     dimmed = false,
+                    readProgress = null,
                 ) {
                     // The History tab's icon, which only exists animated
                     val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
@@ -259,6 +260,7 @@ private fun VolumeList(
                 ),
                 onClick = { onClickFolder(DirectoryViewModel.DirectoryFolder(volume.uri, volume.name)) },
                 dimmed = false,
+                readProgress = null,
             ) {
                 ItemIcon(if (volume.isPrimary) MaterialSymbols.Rounded.Mobile else MaterialSymbols.Rounded.Storage)
             }
@@ -292,6 +294,7 @@ private fun EntryList(
                     subtitle = null,
                     onClick = { onClickFolder(DirectoryViewModel.DirectoryFolder(entry.uri, entry.name)) },
                     dimmed = false,
+                    readProgress = null,
                 ) {
                     ItemIcon(MaterialSymbols.Rounded.Folder)
                 }
@@ -310,6 +313,7 @@ private fun EntryList(
                     },
                     onClick = { onClickComic(entry) },
                     dimmed = progress?.read == true,
+                    readProgress = progress?.readProgress(),
                 ) {
                     MangaCover.Book(
                         data = ComicThumbnail(entry.uri, entry.lastModified, entry.size),
@@ -322,7 +326,8 @@ private fun EntryList(
 }
 
 /**
- * A row of the list, with [image] in a space shaped like a cover, so folders and comics line up.
+ * A row of the list, with [image] in a space shaped like a cover, so folders and comics line up, and a progress bar
+ * under the text when there is a [readProgress]. The bar makes the row taller, but not the space of [image].
  */
 @Composable
 private fun DirectoryItem(
@@ -330,19 +335,21 @@ private fun DirectoryItem(
     subtitle: String?,
     onClick: () -> Unit,
     dimmed: Boolean,
+    readProgress: Float?,
     image: @Composable () -> Unit,
 ) {
+    val height = if (readProgress != null) DirectoryItemHeight + DirectoryReadProgressBarSpace else DirectoryItemHeight
     Row(
         modifier = Modifier
             .clickable(onClick = onClick)
-            .height(DirectoryItemHeight)
+            .height(height)
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small)
             .alpha(if (dimmed) DISABLED_ALPHA else 1f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .fillMaxHeight()
+                .height(DirectoryItemHeight - MaterialTheme.padding.small * 2)
                 .aspectRatio(MangaCover.Book.ratio),
             contentAlignment = Alignment.Center,
         ) {
@@ -368,6 +375,7 @@ private fun DirectoryItem(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            if (readProgress != null) DirectoryReadProgressBar(readProgress)
         }
     }
 }

@@ -421,7 +421,7 @@ class ReaderViewModel(
         appScope.launch(Dispatchers.Main.immediate) {
             progressWrites.withLock {
                 if (onComplete) session.onChapterCompleted(readerChapter)
-                session.saveProgress(readerChapter.chapter)
+                session.saveProgress(readerChapter)
             }
         }
     }
@@ -459,7 +459,7 @@ class ReaderViewModel(
             val sessionReadDuration = chapterReadStartTime?.let { (endTime - it).inWholeMilliseconds } ?: 0
             chapterReadStartTime = null
 
-            session.saveHistory(readerChapter.chapter, endTime, sessionReadDuration)
+            session.saveHistory(readerChapter, endTime, sessionReadDuration)
         }
     }
 

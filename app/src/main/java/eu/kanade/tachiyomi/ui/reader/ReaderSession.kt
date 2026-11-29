@@ -23,13 +23,13 @@ sealed interface ReaderSession {
     /** Keeps [chapter] as the one being read, also for when the process was killed. */
     fun setCurrentChapter(chapter: Chapter)
 
-    /** Saves the last page read of [chapter] and whether it was read. */
-    suspend fun saveProgress(chapter: Chapter)
+    /** Saves the last page read of [readerChapter] and whether it was read. */
+    suspend fun saveProgress(readerChapter: ReaderChapter)
 
     /** Applies what else follows from reading [readerChapter] to its last page. */
     suspend fun onChapterCompleted(readerChapter: ReaderChapter)
 
-    suspend fun saveHistory(chapter: Chapter, readAt: Instant, readDuration: Long)
+    suspend fun saveHistory(readerChapter: ReaderChapter, readAt: Instant, readDuration: Long)
 
     /** Saves [flag] as the reading mode of [manga], and returns the series as it then is. */
     suspend fun setReadingMode(manga: Manga, flag: Long): Manga?

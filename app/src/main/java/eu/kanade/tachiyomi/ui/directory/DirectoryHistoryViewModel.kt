@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -46,6 +47,7 @@ class DirectoryHistoryViewModel(
     private val context: Context,
     private val getDirectoryHistory: GetDirectoryHistory,
     private val removeDirectoryHistory: RemoveDirectoryHistory,
+    private val directoryPageCounter: DirectoryPageCounter,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -61,6 +63,7 @@ class DirectoryHistoryViewModel(
         .flatMapLatest { query ->
             getDirectoryHistory.subscribe()
                 .distinctUntilChanged()
+                .onEach { directoryPageCounter.countMissing(viewModelScope, it) }
                 .catch { error ->
                     logcat(LogPriority.ERROR, error)
                     _events.send(Event.InternalError)

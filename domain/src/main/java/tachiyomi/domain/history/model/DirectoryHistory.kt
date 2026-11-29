@@ -11,6 +11,7 @@ import kotlin.time.Instant
  * the name of its chapter from when directory view kept hidden series.
  * @param lastModified as listed, 0 when unknown.
  * @param size in bytes as listed, 0 when unknown.
+ * @param totalPages the number of pages the reader shows of the file, 0 when unknown.
  */
 data class DirectoryHistory(
     val uri: String,
@@ -22,4 +23,5 @@ data class DirectoryHistory(
     val lastPageRead: Int,
     val read: Boolean,
     val lastRead: Instant,
+    val totalPages: Int,
 )

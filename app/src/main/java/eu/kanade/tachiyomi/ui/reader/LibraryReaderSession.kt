@@ -133,7 +133,8 @@ class LibraryReaderSession(
         chapterId = chapter.id
     }
 
-    override suspend fun saveProgress(chapter: Chapter) {
+    override suspend fun saveProgress(readerChapter: ReaderChapter) {
+        val chapter = readerChapter.chapter
         updateChapter.await(
             ChapterUpdate(chapter.id) {
                 read = chapter.read
@@ -177,8 +178,8 @@ class LibraryReaderSession(
         }
     }
 
-    override suspend fun saveHistory(chapter: Chapter, readAt: Instant, readDuration: Long) {
-        upsertHistory.await(HistoryUpdate(chapter.id, readAt, readDuration))
+    override suspend fun saveHistory(readerChapter: ReaderChapter, readAt: Instant, readDuration: Long) {
+        upsertHistory.await(HistoryUpdate(readerChapter.chapter.id, readAt, readDuration))
     }
 
     suspend fun setBookmark(chapter: Chapter, bookmarked: Boolean) {
