@@ -26,8 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -223,31 +221,27 @@ private fun VolumeList(
     onClickRecent: () -> Unit,
 ) {
     val context = LocalContext.current
-    val atTop by remember {
-        derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }
-    }
-    // Recent can be added after the volumes are listed, and the list would keep the first volume in view
-    if (lastRead != null && atTop) listState.requestScrollToItem(0)
     FastScrollLazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
         contentPadding = contentPadding,
     ) {
-        if (lastRead != null) {
-            item(key = RECENT_KEY) {
-                DirectoryItem(
-                    title = stringResource(MR.strings.directory_recent),
-                    subtitle = remember(lastRead.folderUri, volumes) {
-                        recentFolderLocation(lastRead.folderUri, volumes)
-                    },
-                    onClick = onClickRecent,
-                    dimmed = false,
-                    readProgress = null,
-                ) {
-                    // The History tab's icon, which only exists animated
-                    val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
-                    ItemIcon(rememberAnimatedVectorPainter(image, atEnd = false))
-                }
+        item(key = RECENT_KEY) {
+            DirectoryItem(
+                title = stringResource(MR.strings.directory_recent),
+                subtitle = if (lastRead != null) {
+                    remember(lastRead.folderUri, volumes) { recentFolderLocation(lastRead.folderUri, volumes) }
+                } else {
+                    stringResource(MR.strings.directory_recent_none)
+                },
+                onClick = onClickRecent,
+                enabled = lastRead != null,
+                dimmed = lastRead == null,
+                readProgress = null,
+            ) {
+                // The History tab's icon, which only exists animated
+                val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
+                ItemIcon(rememberAnimatedVectorPainter(image, atEnd = false))
             }
         }
         items(items = volumes, key = { it.uri }) { volume ->
@@ -336,12 +330,13 @@ private fun DirectoryItem(
     onClick: () -> Unit,
     dimmed: Boolean,
     readProgress: Float?,
+    enabled: Boolean = true,
     image: @Composable () -> Unit,
 ) {
     val height = if (readProgress != null) DirectoryItemHeight + DirectoryReadProgressBarSpace else DirectoryItemHeight
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .height(height)
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small)
             .alpha(if (dimmed) DISABLED_ALPHA else 1f),
