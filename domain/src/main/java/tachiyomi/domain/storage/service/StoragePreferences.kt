@@ -35,6 +35,14 @@ class StoragePreferences(
     val directoryViewDimRead: Preference<Boolean> = preferenceStore.getBoolean("directory_view_dim_read", false)
 
     /**
+     * Whether directory view's Resume button also shows the cover, name and progress of the file read last.
+     */
+    val directoryViewDetailedResume: Preference<Boolean> = preferenceStore.getBoolean(
+        "directory_view_detailed_resume",
+        false,
+    )
+
+    /**
      * The folder the app saves the covers and details of series to, so that it writes nothing into series folders.
      * Empty to save them into the series folders.
      */

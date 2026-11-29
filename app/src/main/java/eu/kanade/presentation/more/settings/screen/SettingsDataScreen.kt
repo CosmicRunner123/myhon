@@ -121,6 +121,12 @@ object SettingsDataScreen : SearchableSettings {
                 subtitle = stringResource(MR.strings.pref_directory_view_dim_read_summary),
                 visible = directoryView,
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = storagePreferences.directoryViewDetailedResume,
+                title = stringResource(MR.strings.pref_directory_view_detailed_resume),
+                subtitle = stringResource(MR.strings.pref_directory_view_detailed_resume_summary),
+                visible = directoryView,
+            ),
             getSeriesFoldersGroup(storagePreferences = storagePreferences, visible = !directoryView),
             getBackupAndRestoreGroup(backupPreferences = backupPreferences),
             getDataGroup(),

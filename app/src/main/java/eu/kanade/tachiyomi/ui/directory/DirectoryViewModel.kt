@@ -96,11 +96,18 @@ class DirectoryViewModel(
         viewModelScope.launch {
             getDirectoryHistory.subscribeLast()
                 .flowOn(Dispatchers.IO)
-                .collect { history -> _state.update { it.copy(lastRead = history) } }
+                .collect { history ->
+                    _state.update { it.copy(lastRead = history) }
+                    directoryPageCounter.countMissing(viewModelScope, listOfNotNull(history))
+                }
         }
         viewModelScope.launch {
             storagePreferences.directoryViewDimRead.changes()
                 .collect { dimRead -> _state.update { it.copy(dimRead = dimRead) } }
+        }
+        viewModelScope.launch {
+            storagePreferences.directoryViewDetailedResume.changes()
+                .collect { detailedResume -> _state.update { it.copy(detailedResume = detailedResume) } }
         }
     }
 
@@ -231,6 +238,8 @@ class DirectoryViewModel(
         val lastRead: DirectoryHistory? = null,
         /** Whether the files of [folder] read to the end are shown faded. */
         val dimRead: Boolean = false,
+        /** Whether the Resume button also shows the cover, name and progress of [lastRead]. */
+        val detailedResume: Boolean = false,
         val isRefreshing: Boolean = false,
         val isOpening: Boolean = false,
     ) {

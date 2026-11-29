@@ -136,7 +136,9 @@ Choose it during setup, or turn on **Settings → Data and storage → Directory
   files were read, so **Folders** no longer marks them.
 * At the top level, **Resume** in the bottom right corner goes on from the file you read last: that file if you didn't
   finish it, otherwise the next file of its folder. Tapping **History** again while it is shown does the same. The
-  button is there whenever History lists a file.
+  button is there whenever History lists a file. Turn on **Settings → Data and storage → Detailed resume button** to
+  make it a wide button across the bottom that also shows the first page and name of the file you read last, with a
+  bar for how far you read it.
 * Directory view's history and the reading modes of folders are not part of backups.
 
 Switching to directory view keeps your library as it is, with its categories and reading progress, but the library is

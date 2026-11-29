@@ -465,6 +465,8 @@
     <string name="pref_all_files_access_not_allowed">Not allowed</string>
     <string name="pref_directory_view_dim_read">Dim finished files</string>
     <string name="pref_directory_view_dim_read_summary">Show comic files you have finished faded in Folders</string>
+    <string name="pref_directory_view_detailed_resume">Detailed resume button</string>
+    <string name="pref_directory_view_detailed_resume_summary">Show the file\'s cover, name and progress on the Resume button</string>
     <string name="pref_series_folders_default">Default folder</string>
     <string name="pref_series_folders_default_summary">The \"local\" folder of the storage location</string>
     <string name="pref_series_folders_add">Add folder</string>

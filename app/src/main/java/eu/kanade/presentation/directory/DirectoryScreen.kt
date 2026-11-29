@@ -13,11 +13,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +41,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
@@ -92,14 +97,21 @@ fun DirectoryScreen(
             val lastRead = state.lastRead
             if (lastRead != null) {
                 val description = stringResource(MR.strings.directory_resume, lastRead.fileName)
-                SmallExtendedFloatingActionButton(
-                    text = { Text(text = stringResource(MR.strings.action_resume)) },
-                    icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                    onClick = onClickResume,
-                    modifier = Modifier
-                        .animateFloatingActionButton(visible = state.folder == null, alignment = Alignment.BottomEnd)
-                        .semantics { contentDescription = description },
-                )
+                val modifier = Modifier
+                    .animateFloatingActionButton(visible = state.folder == null, alignment = Alignment.BottomEnd)
+                    .semantics { contentDescription = description }
+                if (state.detailedResume) {
+                    DetailedResumeButton(lastRead = lastRead, onClick = onClickResume, modifier = modifier)
+                } else {
+                    SmallExtendedFloatingActionButton(
+                        text = { Text(text = stringResource(MR.strings.action_resume)) },
+                        icon = {
+                            Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null)
+                        },
+                        onClick = onClickResume,
+                        modifier = modifier,
+                    )
+                }
             }
         },
     ) { contentPadding ->
@@ -210,6 +222,63 @@ private fun DirectoryPullRefresh(
         indicatorPadding = PaddingValues(top = contentPadding.calculateTopPadding()),
         content = content,
     )
+}
+
+/**
+ * The Resume button with the thumbnail, name and progress of [lastRead], as wide as the screen allows.
+ */
+@Composable
+private fun DetailedResumeButton(
+    lastRead: DirectoryHistory,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier
+            // Filling the width, the button is pushed past the start by the Scaffold's end margin; this leaves that
+            // margin on both sides
+            .padding(start = MaterialTheme.padding.medium * 2)
+            .widthIn(max = DetailedResumeButtonMaxWidth)
+            .fillMaxWidth()
+            .heightIn(min = DetailedResumeButtonMinHeight),
+    ) {
+        MangaCover.Book(
+            data = ComicThumbnail(lastRead.uri, lastRead.lastModified, lastRead.size),
+            modifier = Modifier.height(DetailedResumeThumbnailHeight),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = MaterialTheme.padding.small)
+                .padding(start = MaterialTheme.padding.medium),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = MaterialSymbols.RoundedFilled.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Text(
+                    text = stringResource(MR.strings.action_resume),
+                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            Text(
+                text = lastRead.fileName,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            // Empty until the file's pages are counted. Some themes give the default track the button's colour.
+            DirectoryReadProgressBar(
+                progress = lastRead.readProgress() ?: 0f,
+                trackColor = MaterialTheme.colorScheme.surface,
+            )
+        }
+    }
 }
 
 @Composable
@@ -389,6 +458,12 @@ private fun ItemIcon(painter: Painter) {
 }
 
 private val DirectoryItemHeight = 72.dp
+
+private val DetailedResumeButtonMinHeight = 96.dp
+
+private val DetailedResumeButtonMaxWidth = 480.dp
+
+private val DetailedResumeThumbnailHeight = 72.dp
 
 private const val VOLUMES_KEY = "volumes"
 
