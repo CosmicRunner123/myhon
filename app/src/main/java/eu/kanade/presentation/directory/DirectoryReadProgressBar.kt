@@ -25,6 +25,8 @@ fun DirectoryReadProgressBar(
             .fillMaxWidth()
             .height(ReadProgressBarHeight),
         trackColor = trackColor,
+        // Material 3 marks the end of the track with a dot, which reads as progress reaching it
+        drawStopIndicator = {},
     )
 }
 

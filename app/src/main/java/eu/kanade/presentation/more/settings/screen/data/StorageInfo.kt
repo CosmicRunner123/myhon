@@ -75,6 +75,8 @@ private fun StorageInfo(
                 .fillMaxWidth()
                 .height(12.dp),
             progress = { if (total > 0) 1 - (available / total.toFloat()) else 0f },
+            // Material 3 marks the end of the track with a dot, which reads as the storage being full
+            drawStopIndicator = {},
         )
 
         Text(
