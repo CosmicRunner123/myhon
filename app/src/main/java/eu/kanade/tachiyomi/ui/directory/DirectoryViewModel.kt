@@ -37,6 +37,7 @@ import tachiyomi.core.common.storage.hasAllFilesAccess
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.history.interactor.GetDirectoryHistory
 import tachiyomi.domain.history.model.DirectoryHistory
+import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.io.DirectoryEntry
 import tachiyomi.source.local.io.listDirectory
 
@@ -46,6 +47,7 @@ class DirectoryViewModel(
     private val context: Context,
     private val getDirectoryHistory: GetDirectoryHistory,
     private val directoryPageCounter: DirectoryPageCounter,
+    private val storagePreferences: StoragePreferences,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -95,6 +97,10 @@ class DirectoryViewModel(
             getDirectoryHistory.subscribeLast()
                 .flowOn(Dispatchers.IO)
                 .collect { history -> _state.update { it.copy(lastRead = history) } }
+        }
+        viewModelScope.launch {
+            storagePreferences.directoryViewDimRead.changes()
+                .collect { dimRead -> _state.update { it.copy(dimRead = dimRead) } }
         }
     }
 
@@ -223,6 +229,8 @@ class DirectoryViewModel(
         val history: Map<String, DirectoryHistory> = emptyMap(),
         /** The file read last, if any. */
         val lastRead: DirectoryHistory? = null,
+        /** Whether the files of [folder] read to the end are shown faded. */
+        val dimRead: Boolean = false,
         val isRefreshing: Boolean = false,
         val isOpening: Boolean = false,
     ) {

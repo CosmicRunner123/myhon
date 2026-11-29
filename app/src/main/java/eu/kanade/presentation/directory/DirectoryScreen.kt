@@ -173,6 +173,7 @@ fun DirectoryScreen(
                                 EntryList(
                                     entries = listing.entries,
                                     history = state.history,
+                                    dimRead = state.dimRead,
                                     listState = listState,
                                     contentPadding = contentPadding,
                                     onClickFolder = onClickFolder,
@@ -266,6 +267,7 @@ private fun VolumeList(
 private fun EntryList(
     entries: List<DirectoryEntry>,
     history: Map<String, DirectoryHistory>,
+    dimRead: Boolean,
     listState: LazyListState,
     contentPadding: PaddingValues,
     onClickFolder: (DirectoryViewModel.DirectoryFolder) -> Unit,
@@ -302,7 +304,7 @@ private fun EntryList(
                         null
                     },
                     onClick = { onClickComic(entry) },
-                    dimmed = progress?.read == true,
+                    dimmed = dimRead && progress?.read == true,
                     readProgress = progress?.readProgress(),
                 ) {
                     MangaCover.Book(

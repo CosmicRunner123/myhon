@@ -30,6 +30,11 @@ class StoragePreferences(
     val directoryView: Preference<Boolean> = preferenceStore.getBoolean("directory_view", false)
 
     /**
+     * Whether directory view shows the comic files read to the end faded.
+     */
+    val directoryViewDimRead: Preference<Boolean> = preferenceStore.getBoolean("directory_view_dim_read", false)
+
+    /**
      * The folder the app saves the covers and details of series to, so that it writes nothing into series folders.
      * Empty to save them into the series folders.
      */

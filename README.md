@@ -122,7 +122,8 @@ Choose it during setup, or turn on **Settings → Data and storage → Directory
   storage runs low.
 * Directory view only reads your folders. It writes no `cover.jpg`, `ComicInfo.xml`, `.noxml` or `.nomedia`.
 * Files you started show the page you stopped on. A bar under their name, here and in **History**, shows how far you
-  read them.
+  read them. To also fade the files you finished in **Folders**, turn on **Settings → Data and storage → Dim finished
+  files**.
 * There are no series pages. In the reader, the next and previous chapters are the next and previous files of the same
   folder, so you can read on through a folder; files in subfolders are not included. Background music works as in the
   library. The title doesn't open a series page, and files can't be bookmarked or set as a cover. The reading mode and
